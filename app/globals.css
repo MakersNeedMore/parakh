@@ -675,7 +675,9 @@ body {
 .upload-file-meta {
   display: flex;
   align-items: center;
-  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
 }
 .upload-file-name {
   font-family: var(--font-sans);
@@ -953,6 +955,8 @@ body {
   width: 100%;
   max-width: 860px;
   margin: 0 auto;
+  padding: 0 16px;
+  box-sizing: border-box;
 }
 .trust-explore-grid {
   display: grid;
@@ -1325,11 +1329,13 @@ body {
     width: 80px;
     height: 70px;
   }
-}
 
-@media (max-width: 480px) {
-  .app-container {
-    padding: 10px 12px 24px;
+  .scorecard-container {
+    padding: 18px 16px;
+  }
+
+  .cta-band {
+    padding: 22px 18px;
   }
 }
 /* ---------- Landing: how it works / checks / CTA ---------- */

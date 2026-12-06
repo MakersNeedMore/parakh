@@ -8,18 +8,14 @@ export const metadata = {
 };
 
 const contributions = [
-     {
-    work: 'Built the landing page, about page and login page, and handled model testing.',
-    name: 'Yash Gupta',
-  },
   {
     work:
-      'Researched open-source models, developed the backend, and integrated AI/ML capabilities.',
+      'Researched open-source models, developed the backend, integrated AI/ML capabilities, and conducted testing.',
     name: 'Shivang Saxena',
   },
   {
-    work: 'Testing the project and backend quality assurance.',
-    name: 'Tanu Thakur',
+    work: 'Built the landing page, about page and login page, and handled model testing.',
+    name: 'Yash Gupta',
   },
   {
     work:
@@ -30,20 +26,18 @@ const contributions = [
     work: 'AI/ML model training.',
     name: 'Aditya Verma',
   },
-   {
+  {
     work: 'Technical writer: documentation and project write-ups.',
     name: 'Agrima Tripathi',
   },
 ];
 
 const team = [
+  { name: 'Shivang Saxena', role: 'AI/ML, Backend & Auth', img: '/assets/team/shivang-saxena.png' },
   { name: 'Yash Gupta', role: 'Frontend Developer', img: '/assets/team/yash-gupta.jpg' },
   { name: 'Aditya Verma', role: 'AI/ML & Backend', img: '/assets/team/aditya-verma.jpg' },
-  { name: 'Shivang Saxena', role: 'AI/ML, Backend & Auth', img: '/assets/team/shivang-saxena.png' },
-  { name: 'Tanu Thakur', role: 'Backend, Database & Auth', img: '/assets/team/tanu.jpg' },
   { name: 'Charvi Goyal', role: 'Data Science & Database', img: '/assets/team/charvi-goyal.jpg' },
   { name: 'Agrima Tripathi', role: 'Technical Writer', img: '/assets/team/agrima-tripathi.jpg' },
-
 ];
 
 export default function AboutPage() {

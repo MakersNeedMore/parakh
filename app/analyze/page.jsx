@@ -88,6 +88,7 @@ export default function AnalyzePage() {
   const handleFileChange = (e) => {
     const file = e.target.files?.[0];
     if (file) {
+      if (previewUrl && previewUrl.startsWith('blob:')) URL.revokeObjectURL(previewUrl);
       setSelectedFile(file);
       setPreviewUrl(URL.createObjectURL(file));
       setShowScorecard(false);
@@ -108,6 +109,7 @@ export default function AnalyzePage() {
     setIsDragging(false);
     const file = e.dataTransfer.files?.[0];
     if (file) {
+      if (previewUrl && previewUrl.startsWith('blob:')) URL.revokeObjectURL(previewUrl);
       setSelectedFile(file);
       setPreviewUrl(URL.createObjectURL(file));
       setShowScorecard(false);

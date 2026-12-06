@@ -181,22 +181,20 @@ The Parakh backend provides a modular RESTful API architecture structured for in
 
 ### Engineering Contributions
 
+- **Shivang Saxena**: Researched open-source models, developed the backend, integrated AI/ML capabilities, and conducted testing.
 - **Yash Gupta**: Built the landing page, about page and login page, and handled model testing.
-- **Shivang Saxena**: Researched open-source models, developed the backend, and integrated AI/ML capabilities.
 - **Charvi Goyal**: Working on the data analytics part and handling the database.
 - **Aditya Verma**: AI/ML model training.
-- **Tanu Thakur**: Testing the project and backend quality assurance.
 - **Agrima Tripathi**: Technical writer: documentation and project write-ups.
 
 ### MnM Developers
 
 | Contributor | Role & Domain |
 | :--- | :--- |
+| **Shivang Saxena** | AI/ML, Backend & Auth |
 | **Aditya Verma** | AI/ML & Backend |
 | **Charvi Goyal** | Data Science & Database |
 | **Agrima Tripathi** | Technical Writer |
-| **Shivang Saxena** | AI/ML, Backend & Auth |
-| **Tanu Thakur** | Backend, Database & Auth |
 | **Yash Gupta** | Frontend Developer |
 
 ---

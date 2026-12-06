@@ -1198,7 +1198,7 @@ export default function SculptureHero(props) {
     if (bd) {
       const chars = Math.max(1, (bd.textContent || '').length)
       const bScale = layout.current.backdropScale || 1
-      bd.style.fontSize = Math.max(28, (w * 0.98 * bScale) / (chars * 0.58)) + 'px'
+      bd.style.fontSize = Math.max(28, (w * (mob ? 0.84 : 0.98) * bScale) / (chars * 0.58)) + 'px'
       bd.style.top = (band.top + band.bottom) / 2 - (mob ? h * 0.12 : 0) + 'px'
     }
     const img = imgRef.current
@@ -1390,8 +1390,10 @@ export default function SculptureHero(props) {
                   ref={menuButtonRef}
                   type="button"
                   className="sh-menu-toggle"
-                  aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+                  aria-label="Open navigation menu"
                   aria-expanded={menuOpen}
+                  aria-hidden={menuOpen || undefined}
+                  tabIndex={menuOpen ? -1 : 0}
                   aria-controls="sh-navigation-drawer"
                   onClick={() => setMenuOpen((open) => !open)}
                 >

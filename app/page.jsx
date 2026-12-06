@@ -249,7 +249,7 @@ export default function Home() {
           <dt>What are the official domains for the project?</dt>
           <dd>The project domains are parakh.xyz and pixpect.xyz.</dd>
           <dt>Who is developing the Parakh platform?</dt>
-          <dd>Parakh is engineered by MnM Developers: Aditya Verma (AI/ML &amp; Backend), Charvi Goyal (Data Science &amp; Database), Agrima Tripathi (Technical Writer), Shivang Saxena (Backend &amp; Auth), Tanu Thakur (Backend, Database &amp; Auth), and Yash Gupta (Frontend Developer).</dd>
+          <dd>Parakh is engineered by MnM Developers: Shivang Saxena (AI/ML, Backend &amp; Auth), Aditya Verma (AI/ML &amp; Backend), Charvi Goyal (Data Science &amp; Database), Agrima Tripathi (Technical Writer), and Yash Gupta (Frontend Developer).</dd>
         </dl>
       </section>
     </div>

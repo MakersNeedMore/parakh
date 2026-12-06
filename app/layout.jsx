@@ -7,13 +7,12 @@ export const metadata = {
   description: 'Parakh is a specialized AI platform engineered to detect deepfake pictures, morphed faces, and synthetic or AI-manipulated video frames using binary classification and FaceForensics++ benchmarks.',
   applicationName: 'Parakh',
   authors: [
+    { name: 'Shivang Saxena' },
     { name: 'Aditya Verma' },
     { name: 'Charvi Goyal' },
     { name: 'Agrima Tripathi' },
     { name: 'Anurag Verma' },
     { name: 'Nishu Kumari' },
-    { name: 'Shivang Saxena' },
-    { name: 'Tanu Thakur' },
     { name: 'Yash Gupta' }
   ],
   creator: 'MnM Developers',
@@ -133,13 +132,12 @@ const jsonLd = {
       'url': 'https://parakh.xyz',
       'logo': 'https://parakh.xyz/assets/mnm-logo.png',
       'member': [
+        { '@type': 'Person', 'name': 'Shivang Saxena', 'jobTitle': 'AI/ML, Backend & Auth' },
         { '@type': 'Person', 'name': 'Aditya Verma', 'jobTitle': 'AI/ML & Backend' },
         { '@type': 'Person', 'name': 'Charvi Goyal', 'jobTitle': 'Data Science & Database' },
         { '@type': 'Person', 'name': 'Agrima Tripathi', 'jobTitle': 'Technical Writer' },
         { '@type': 'Person', 'name': 'Anurag Verma', 'jobTitle': 'Frontend Developer' },
         { '@type': 'Person', 'name': 'Nishu Kumari', 'jobTitle': 'Frontend Developer' },
-        { '@type': 'Person', 'name': 'Shivang Saxena', 'jobTitle': 'Backend & Auth' },
-        { '@type': 'Person', 'name': 'Tanu Thakur', 'jobTitle': 'Backend, Database & Auth' },
         { '@type': 'Person', 'name': 'Yash Gupta', 'jobTitle': 'Frontend Developer' }
       ]
     },
@@ -176,7 +174,7 @@ const jsonLd = {
           'name': 'Who are the creators of Parakh?',
           'acceptedAnswer': {
             '@type': 'Answer',
-            'text': 'Parakh is created by MnM Developers: Aditya Verma, Charvi Goyal, Agrima Tripathi, Anurag Verma, Nishu Kumari, Shivang Saxena, Tanu Thakur, and Yash Gupta.'
+            'text': 'Parakh is created by MnM Developers: Shivang Saxena, Aditya Verma, Charvi Goyal, Agrima Tripathi, Anurag Verma, Nishu Kumari, and Yash Gupta.'
           }
         }
       ]
