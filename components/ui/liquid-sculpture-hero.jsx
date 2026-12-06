@@ -1408,9 +1408,8 @@ export default function SculptureHero(props) {
             <button
               type="button"
               className="sh-drawer-scrim"
-              aria-label="Close navigation menu"
-              aria-hidden={!menuOpen}
-              tabIndex={menuOpen ? 0 : -1}
+              aria-hidden="true"
+              tabIndex={-1}
               onClick={closeMenu}
             />
             <aside
