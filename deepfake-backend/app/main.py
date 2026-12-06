@@ -35,10 +35,18 @@ _IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
 _VIDEO_EXTENSIONS = {".mp4"}
 
 
+def init_runtime() -> None:
+    """Ensure upload directory and database tables exist even when ASGI lifespan is skipped."""
+    settings.upload_dir.mkdir(parents=True, exist_ok=True)
+    try:
+        Base.metadata.create_all(bind=engine)
+    except Exception:
+        logger.exception("Failed to initialize database schema")
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    settings.upload_dir.mkdir(parents=True, exist_ok=True)
-    Base.metadata.create_all(bind=engine)
+    init_runtime()
     # Recover stranded in-flight detection jobs from an ungraceful restart
     try:
         with SessionLocal() as db:
@@ -66,6 +74,7 @@ app = FastAPI(
     ),
     lifespan=lifespan,
 )
+init_runtime()
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origin_list,
@@ -331,8 +340,10 @@ async def detect_ai_generated(
 def health(db: Session = Depends(get_db)):
     try:
         db.execute(text("SELECT 1"))
+        db.scalar(select(User.id).limit(1))
         db_status = "ok"
     except Exception:
+        logger.exception("Health check database probe failed")
         db_status = "error"
     model_st = classifier.status()
     # Mask internal exception details from public health check

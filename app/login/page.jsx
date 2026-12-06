@@ -6,7 +6,7 @@ import { setSession } from '../../lib/auth';
 import { login as apiLogin, register as apiRegister } from '../../lib/parakh-api.js';
 import './login.css';
 
-// view: 'login' | 'register' | 'forgot'
+// view: 'login' | 'register'
 export default function LoginPage() {
   const [view, setView] = useState('login');
   const [name, setName] = useState('');
@@ -34,9 +34,7 @@ export default function LoginPage() {
 
     setLoading(true);
     try {
-      if (view === 'forgot') {
-        setMessage({ type: 'success', text: 'If this email is registered, a reset link will be sent.' });
-      } else if (view === 'register') {
+      if (view === 'register') {
         const res = await apiRegister(email, password);
         setSession({
           email: res.user.email,
@@ -69,9 +67,8 @@ export default function LoginPage() {
   const titles = {
     login: ['Welcome back', 'Log in to your Parakh account.'],
     register: ['Create an account', 'Register to start analysing images.'],
-    forgot: ['Forgot password?', 'Enter your email and we will send you a reset link.'],
   };
-  const buttonText = { login: 'Log In', register: 'Register', forgot: 'Send reset link' };
+  const buttonText = { login: 'Log In', register: 'Register' };
 
   return (
     <div className="app-container">
@@ -97,24 +94,16 @@ export default function LoginPage() {
               <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" required autoComplete="email" />
             </label>
 
-            {view !== 'forgot' && (
-              <label className="login-field">
-                <span>Password</span>
-                <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 10 characters" required autoComplete={view === 'login' ? 'current-password' : 'new-password'} />
-              </label>
-            )}
+            <label className="login-field">
+              <span>Password</span>
+              <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 10 characters" required autoComplete={view === 'login' ? 'current-password' : 'new-password'} />
+            </label>
 
             {view === 'register' && (
               <label className="login-field">
                 <span>Confirm password</span>
                 <input type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder="••••••••" required autoComplete="new-password" />
               </label>
-            )}
-
-            {view === 'login' && (
-              <button type="button" className="login-link-btn login-forgot" onClick={() => switchView('forgot')}>
-                Forgot password?
-              </button>
             )}
 
             {message && (
@@ -138,9 +127,6 @@ export default function LoginPage() {
                 <span>Already have an account?</span>
                 <button type="button" className="login-link-btn" onClick={() => switchView('login')}>Log in</button>
               </>
-            )}
-            {view === 'forgot' && (
-              <button type="button" className="login-link-btn" onClick={() => switchView('login')}>Back to log in</button>
             )}
           </div>
         </div>
