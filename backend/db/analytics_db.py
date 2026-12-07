@@ -57,7 +57,3 @@ def insert_scan_log(file_name: str, is_fake: bool, confidence_score: float) -> b
             cursor.close()
         if db is not None and db.is_connected():
             db.close()
-
-
-if __name__ == "__main__":
-    insert_scan_log("test_photo.jpg", True, 0.95)

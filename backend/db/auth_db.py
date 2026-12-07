@@ -109,9 +109,3 @@ def verify_user_login(email: str, plain_password: str) -> dict | None:
             cursor.close()
         if db is not None and db.is_connected():
             db.close()
-
-
-if __name__ == "__main__":
-    register_user("Test User", "test@parakh.xyz", "StrongPass@123")
-    logged_in_user = verify_user_login("test@parakh.xyz", "StrongPass@123")
-    print("Login result:", logged_in_user)
