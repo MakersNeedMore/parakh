@@ -3,12 +3,21 @@ from __future__ import annotations
 import logging
 import re
 import secrets
+import sys
 import threading
 import time
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
+
+# Guard against optional C-extension JSON modules blocked by Windows AppLocker.
+for _opt_json in ("ujson", "orjson"):
+    if _opt_json not in sys.modules:
+        try:
+            __import__(_opt_json)
+        except ImportError:
+            sys.modules[_opt_json] = None  # type: ignore[assignment]
 
 from fastapi import BackgroundTasks, Depends, FastAPI, File, HTTPException, Query, Request, Response, UploadFile, status
 from fastapi.middleware.cors import CORSMiddleware
@@ -296,9 +305,9 @@ async def detect_ai_generated(
             "message": None,
             "runtimeMs": elapsed_ms(),
             "details": [
-                f"Deepfake / manipulation probability: {fake_prob * 100:.1f}%",
+                f"Facial deepfake probability: {fake_prob * 100:.2f}% (score: {score}%)",
                 f"Verdict: {result['verdict']}",
-                f"Model: {result['model_id']}",
+                f"Model: {result['model_id']} (FaceForensics++ scope)",
             ],
             "limitations": _AI_GEN_LIMITATIONS,
         }

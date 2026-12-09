@@ -185,14 +185,34 @@ export default function AnalyzePage() {
   // drawn as 0% / green "Authentic" — it means "not measured".
   const NEUTRAL_THEME = { color: '#71717a', bg: 'rgba(113, 113, 122, 0.08)', border: 'rgba(113, 113, 122, 0.25)' };
   const WARNING_THEME = { color: '#d97706', bg: 'rgba(245, 158, 11, 0.10)', border: 'rgba(245, 158, 11, 0.35)' };
+  const STATUS_PILLS = {
+    'verified-signed': 'Verified Signed',
+    'tampered-or-untrusted': 'Tampered / Untrusted',
+    'unverifiable-hint': 'Unverifiable (JUMBF)',
+    'not-found': 'No Credentials',
+    'flagged': 'Flagged',
+    'clean': 'Clean Metadata',
+    'no-metadata': 'No Metadata',
+    'intact': 'Intact',
+    'anomalous': 'Anomalous',
+    'likely-real': 'Low Deepfake Risk',
+    'uncertain': 'Inconclusive',
+  };
   const getEngineView = (eng) => {
     const hasScore = typeof eng.score === 'number' && Number.isFinite(eng.score);
+    const label = STATUS_PILLS[eng.status] || eng.status;
     if (hasScore) {
       const theme = eng.status === 'informational' ? getMetricStyle(50) : getMetricStyle(eng.score);
-      return { hasScore, theme, gaugeText: `${eng.score}%`, pill: eng.status };
+      return { hasScore, theme, gaugeText: `${eng.score}%`, pill: label };
     }
     if (eng.status === 'no_face_detected') {
       return { hasScore, theme: NEUTRAL_THEME, gaugeText: 'N/A', pill: 'No Face Found' };
+    }
+    if (eng.status === 'unverifiable-hint') {
+      return { hasScore, theme: WARNING_THEME, gaugeText: 'N/A', pill: label };
+    }
+    if (eng.status === 'not-found' || eng.status === 'no-metadata') {
+      return { hasScore, theme: NEUTRAL_THEME, gaugeText: 'N/A', pill: label };
     }
     if (eng.status === 'unavailable') {
       const pill = {
@@ -202,7 +222,7 @@ export default function AnalyzePage() {
       }[eng.reason] || 'Not Scored';
       return { hasScore, theme: WARNING_THEME, gaugeText: 'N/A', pill };
     }
-    return { hasScore, theme: NEUTRAL_THEME, gaugeText: '—', pill: eng.status };
+    return { hasScore, theme: NEUTRAL_THEME, gaugeText: '—', pill: label };
   };
   const aiGenEngine = report?.engines?.find((e) => e.id === 'ai-generated-detector');
   const backendUnreachable = aiGenEngine?.status === 'unavailable' && aiGenEngine?.reason === 'backend-unreachable';

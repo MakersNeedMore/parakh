@@ -44,30 +44,32 @@ class DeepfakeImagePipeline(Pipeline):
             pass
         self._conf_thres = conf_thres
 
-    def _detect_and_crop(self, img, margin_ratio, conf_thres, min_face_ratio):
+    def _detect_and_crop_all(self, img, margin_ratio, conf_thres, min_face_ratio):
         res = self._detector(img, conf=conf_thres, device="cpu", verbose=False)[0]
         if len(res.boxes) == 0:
-            return None
+            return []
 
         data = res.boxes.data.cpu().numpy()      # [N, 6] xyxy, conf, cls
         faces = data[data[:, 5] == 0]            # cls 0 = face
         if len(faces) == 0:
-            return None
+            return []
 
-        areas = (faces[:, 2] - faces[:, 0]) * (faces[:, 3] - faces[:, 1])
-        idx = int(np.argmax(areas))
         h, w = img.shape[:2]
-        if areas[idx] / (h * w) < min_face_ratio:
-            return None
-
-        xmin, ymin, xmax, ymax = faces[idx, :4]
-        pad_w = int((xmax - xmin) * margin_ratio)
-        pad_h = int((ymax - ymin) * margin_ratio)
-        y1, y2 = max(int(ymin - pad_h), 0), min(int(ymax + pad_h), h)
-        x1, x2 = max(int(xmin - pad_w), 0), min(int(xmax + pad_w), w)
-
-        crop = img[y1:y2, x1:x2]
-        return crop if crop.size else None
+        areas = (faces[:, 2] - faces[:, 0]) * (faces[:, 3] - faces[:, 1])
+        order = np.argsort(-areas)
+        crops = []
+        for idx in order:
+            if areas[idx] / (h * w) < min_face_ratio:
+                continue
+            xmin, ymin, xmax, ymax = faces[idx, :4]
+            pad_w = int((xmax - xmin) * margin_ratio)
+            pad_h = int((ymax - ymin) * margin_ratio)
+            y1, y2 = max(int(ymin - pad_h), 0), min(int(ymax + pad_h), h)
+            x1, x2 = max(int(xmin - pad_w), 0), min(int(xmax + pad_w), w)
+            crop = img[y1:y2, x1:x2]
+            if crop.size:
+                crops.append(crop)
+        return crops
 
     def preprocess(self, image, margin_ratio=0.2, conf_thres=0.5,
                    min_face_ratio=0.01, tta_hflip=0.0) -> Dict[str, Any]:
@@ -76,14 +78,15 @@ class DeepfakeImagePipeline(Pipeline):
         self._ensure_detector(conf_thres)
 
         img = np.array(load_image(image))  # path/URL/PIL -> RGB HWC
-        crop = self._detect_and_crop(img, margin_ratio, conf_thres, min_face_ratio)
-        if crop is None:
+        crops = self._detect_and_crop_all(img, margin_ratio, conf_thres, min_face_ratio)
+        if not crops:
             return {"pixel_values": None}
 
         img_size = list(self.model.config.img_size)  # [H, W]
         tfm = get_test_transforms(img_size=img_size, tta_hflip=tta_hflip)
-        tensor = tfm(image=crop)["image"].unsqueeze(0)
-        return {"pixel_values": tensor.to(self.device)}
+        tensors = [tfm(image=crop)["image"] for crop in crops]
+        batch = torch.stack(tensors, dim=0)
+        return {"pixel_values": batch.to(self.device)}
 
     def _forward(self, model_inputs) -> Dict[str, Any]:
         if model_inputs["pixel_values"] is None:
@@ -92,13 +95,16 @@ class DeepfakeImagePipeline(Pipeline):
             logits = self.model(pixel_values=model_inputs["pixel_values"]).logits
         return {"logits": logits}
 
-    def postprocess(self, model_outputs, top_k=None) -> List[Dict[str, Any]]:
+    def postprocess(self, model_outputs, top_k=None) -> List[Any]:
         logits = model_outputs["logits"]
         if logits is None:
             return [{"label": "no_face_detected", "score": -1.0}]
 
-        probs = logits.softmax(-1)[0].tolist()
         id2label = self.model.config.id2label
-        out = [{"label": id2label[i], "score": float(p)} for i, p in enumerate(probs)]
-        out.sort(key=lambda x: x["score"], reverse=True)
-        return out[:top_k] if top_k else out
+        all_probs = logits.softmax(-1).tolist()
+        groups = []
+        for probs in all_probs:
+            out = [{"label": id2label[i], "score": float(p)} for i, p in enumerate(probs)]
+            out.sort(key=lambda x: x["score"], reverse=True)
+            groups.append(out[:top_k] if top_k else out)
+        return groups[0] if len(groups) == 1 else groups

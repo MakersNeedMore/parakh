@@ -122,6 +122,8 @@ class DeepGuardClassifier:
 
                 # Loading custom model code is explicitly enabled for this chosen
                 # DeepGuard model. Review the model card/code before changing IDs.
+                import os
+                os.environ.setdefault("HF_HUB_DISABLE_XET", "1")
                 from transformers import pipeline
                 import torch
 
@@ -136,19 +138,42 @@ class DeepGuardClassifier:
                     raise ValueError("MODEL_DEVICE must be auto, cpu, -1, or a CUDA device index")
 
                 model_target = getattr(settings, "resolved_model_path", settings.deepfake_model_id)
+                is_local_weights = os.path.isdir(str(model_target))
                 pipeline_kwargs: dict[str, Any] = {
                     "task": "image-classification",
                     "model": model_target,
                     "trust_remote_code": True,
                     "device": device,
                 }
-                import os
-                if settings.hf_token and not os.path.isdir(str(model_target)):
+                if settings.hf_token and not is_local_weights:
                     pipeline_kwargs["token"] = settings.hf_token
-                if settings.model_revision and not os.path.isdir(str(model_target)):
+                if settings.model_revision and not is_local_weights:
                     pipeline_kwargs["revision"] = settings.model_revision
 
-                self._pipeline = pipeline(**pipeline_kwargs)
+                # deepguard's FeatExtractor defaults to pretrained=True, which triggers an
+                # unnecessary HF Hub download of tf_efficientnet_b0 even though local
+                # model.safetensors already provides all 633 weights.
+                orig_create_model = None
+                timm_mod = None
+                if is_local_weights:
+                    try:
+                        import timm
+                        timm_mod = timm
+                        orig_create_model = timm.create_model
+
+                        def _offline_create_model(model_name: str, *args: Any, **kwargs: Any) -> Any:
+                            kwargs["pretrained"] = False
+                            return orig_create_model(model_name, *args, **kwargs)
+
+                        timm.create_model = _offline_create_model
+                    except Exception:
+                        orig_create_model = None
+
+                try:
+                    self._pipeline = pipeline(**pipeline_kwargs)
+                finally:
+                    if timm_mod is not None and orig_create_model is not None:
+                        timm_mod.create_model = orig_create_model
                 self._load_error = None
             except Exception as exc:  # Keep infra details in server logs, not API output.
                 self._load_error = f"{type(exc).__name__}: {exc}"

@@ -1,4 +1,12 @@
 import os
+import sys
+
+for _opt_json in ("ujson", "orjson"):
+    if _opt_json not in sys.modules:
+        try:
+            __import__(_opt_json)
+        except ImportError:
+            sys.modules[_opt_json] = None  # type: ignore[assignment]
 
 os.environ["DATABASE_URL"] = "sqlite:///./test_deepfake.db"
 os.environ["SECRET_KEY"] = "test-only-secret-key-which-is-long-enough-123456"
